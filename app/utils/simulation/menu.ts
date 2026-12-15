@@ -1,0 +1,31 @@
+import db from '../../assets/db.json'
+import type { ApiParamsType } from '../../types'
+
+export const simulateMenuApi = (
+  query: ApiParamsType = {},
+) => {
+  const { page, type, pageSize } = query
+  const _pageSize = Number(pageSize) || 12
+  const _page = Number(page) || 1
+  const _type = Number(type)
+  const start = (_page - 1) * _pageSize
+  let data = db.menu
+
+  if (_type && _type !== 0) {
+    data = data.filter((x) => x.type === _type)
+  }
+
+  const list = data.map(({ detail: _detail, img, ...rest }) => ({ ...rest, cover: img }))
+
+  return {
+    list: list.slice(start, start + _pageSize),
+    total: data.length,
+  }
+}
+
+export const simulateMenuDetailApi = (id: string) => {
+  const item = db.menu.find((item) => String(item.id) === id)
+  if (!item) return undefined
+  const { img, ...rest } = item
+  return { ...rest, cover: img }
+}
