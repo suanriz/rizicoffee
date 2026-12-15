@@ -2,7 +2,8 @@
 import { definePageMeta } from '#imports'
 import { onMounted, ref } from 'vue'
 
-const healthApi = '/api/health'
+const config = useRuntimeConfig()
+const healthApi = `${config.public.apiBase}/api/health`
 const healthResult = ref('載入中…')
 
 onMounted(async () => {
