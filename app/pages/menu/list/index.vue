@@ -44,7 +44,12 @@ definePageMeta({
         <div class="shopItem">
           <GoodCard v-for="good in menuList" :key="good.name" :data="good" />
         </div>
-        <Pagination v-model="pageConfig" :total="total" />
+        <a-pagination
+          v-model:current="pageConfig.current"
+          v-model:page-size="pageConfig.pageSize"
+          :total="total"
+          :show-size-changer="false"
+        />
       </div>
     </div>
   </section>
