@@ -1,22 +1,15 @@
 <script lang="ts" setup>
 import { useSeoMeta, definePageMeta } from '#imports'
 import { computed, reactive, ref, watch, onMounted } from 'vue'
-import type { UnwrapRef } from 'vue'
 
 import type { CheckboxChangeEvent } from 'ant-design-vue/es/checkbox/interface'
 
-import { useCartStore } from '@/stores/cartStore'
-import type { GoodsListMailType } from '@/types'
-import { EMAIL_TYPE } from '@/utils/constants'
-import { sendEmail } from '@/utils/tool'
-
 const isCheckoutModalShow = ref(false)
-const cartStore = useCartStore()
+const { items: cartData, checkAll, updateCount, remove } = useCart()
 const checkGroup = reactive({
   indeterminate: true,
   checkAll: false,
 })
-const cartData = computed(() => cartStore.items)
 
 const onCheckAllChange = (e: CheckboxChangeEvent) => {
   const target = e.target as HTMLInputElement
@@ -24,7 +17,7 @@ const onCheckAllChange = (e: CheckboxChangeEvent) => {
     checkAll: target.checked,
     indeterminate: false,
   })
-  cartStore.checkAll(target.checked)
+  checkAll(target.checked)
 }
 
 const renderPrice = () => {
@@ -114,11 +107,11 @@ definePageMeta({ title: '購物車', middleware: 'cart-auth' })
               class="font-sans"
               :min="1"
               :max="999"
-              @change="value => cartStore.updateCount(good.id, Number(value))"
+              @change="value => updateCount(good.id, Number(value))"
             />
           </div>
           <div class="flex flex-col justify-center items-center w-[66px]">
-            <a-button @click="cartStore.remove(good.id)">
+            <a-button @click="remove(good.id)">
               刪除
             </a-button>
           </div>
@@ -133,8 +126,7 @@ definePageMeta({ title: '購物車', middleware: 'cart-auth' })
     </div>
     <div
       class="flex flex-col infoSm:flex-row flex-wrap justify-end gap-[10px] font-[100] p-[10px]"
-    >
-    </div>
+    />
   </section>
   <a-modal
     v-model:open="isCheckoutModalShow"

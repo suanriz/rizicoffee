@@ -22,8 +22,7 @@ definePageMeta({ title: '門市菜單' })
       data-aos-duration="700"
       data-aos-easing="ease-in-sine"
     >
-      <div class="w-full md:w-[50%]">
-      </div>
+      <div class="w-full md:w-[50%]" />
       <div class="w-full md:w-[48%]">
         <h3 class="text-[18px] leading-[30px] tracking-[.04em] font-[400]">
           {{ item.name }}

@@ -8,7 +8,6 @@
 
 - **Nuxt 4、Vue 3、TypeScript**：應用程式框架、元件開發與型別檢查
 - **Pinia**：購物車與收藏狀態管理
-- **pinia-plugin-persistedstate**：將指定的前端狀態保留在瀏覽器
 - **Tailwind CSS 4**：版面配置與響應式樣式
 - **Ant Design Vue**：表單、提示訊息、分頁等 UI 元件
 - **Vitest、Nuxt Test Utils、Happy DOM**：單元測試與 Nuxt 整合測試

@@ -12,11 +12,9 @@ import {
   <footer class="w-full bg-[var(--mainGray)] text-[var(--mainTxt)] font-[300] text-[12px] leading-[12px] py-[20px]">
     <div class="px-[4%] m-auto max-w-[1280px]">
       <div class="flex flex-col md:flex-row items-center md:justify-between">
-        <div class="max-w-[246px] aspect-[246/108]">
-        </div>
+        <div class="max-w-[246px] aspect-[246/108]" />
         <div class="my-[3.4%] footerSm:mx-0 flex flex-col footerSm:flex-row justify-between items-center footerSm:items-end md:w-[60%] md:ml-[6%]">
-          <div>
-          </div>
+          <div />
           <div
             v-for="contactGroup in CONTACT_INFO"
             :key="JSON.stringify(contactGroup)"

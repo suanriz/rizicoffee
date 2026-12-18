@@ -56,7 +56,7 @@ export const useAuth = () => {
     user.value = null
     userCookie.value = null
     tokenCookie.value = null
-    useCartStore().clear()
+    useCart().clear()
   }
 
   const fetchUser = () => {
@@ -76,7 +76,7 @@ export const useAuth = () => {
       body: credentials,
     })
     setAuth(response)
-    await useCartStore().fetchCart(response.data.token)
+    await useCart().fetchCart(response.data.token)
     return response
   }
 
@@ -86,7 +86,7 @@ export const useAuth = () => {
       body: data,
     })
     setAuth(response)
-    await useCartStore().fetchCart(response.data.token)
+    await useCart().fetchCart(response.data.token)
     return response
   }
 

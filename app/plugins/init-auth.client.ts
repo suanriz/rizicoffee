@@ -6,7 +6,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     if (!fetchUser()) return
 
     try {
-      await useCartStore().fetchCart()
+      await useCart().fetchCart()
     } catch (error) {
       const status = (error as { statusCode?: number, status?: number }).statusCode
         ?? (error as { status?: number }).status

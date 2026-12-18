@@ -4,14 +4,13 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { useAuth } from '@/composables/useAuth'
 
-import { useCartStore } from '@/stores/cartStore'
 import { NAV_INFO } from '@/utils/constants'
 
 const { app: { baseURL } } = useRuntimeConfig()
 const route = useRoute()
 const { isAuthenticated, showLoginModal, loginRedirect, logout } = useAuth()
-const cartStore = useCartStore()
-const cartData = computed(() => cartStore.items.length)
+const { items: cartItems } = useCart()
+const cartData = computed(() => cartItems.value.length)
 const isNavOpen = ref(false)
 
 const handleUserIconClick = () => {

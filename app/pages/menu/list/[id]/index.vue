@@ -8,7 +8,6 @@ import {
   useMenuList,
 } from '@/composables/useMenu'
 import type { GoodType, CakeDetailType } from '@/types'
-import { GOOD_DETAIL_TYPE } from '@/utils/constants'
 
 const route = useRoute()
 const detailId = computed(() => Number(route.params.id))
@@ -40,7 +39,7 @@ definePageMeta({
 
 <template>
   <section v-if="typeof cake === `object` && cake?.id" class="contentWrap !mt-[30px]">
-    {{cake}}
+    {{ cake }}
   </section>
   <div v-if="typeof cake === 'string'" class="noGood">
     商品不存在

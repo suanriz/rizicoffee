@@ -1,10 +1,9 @@
 import { useCookie } from '#imports'
 import { message } from 'ant-design-vue'
-import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useAuth } from '@/composables/useAuth'
-import { useCartStore } from '@/stores/cartStore'
+import { useCart } from '@/composables/useCart'
 import type { CoffeeDetailType, GoodType } from '@/types'
 
 vi.mock('ant-design-vue', () => ({ message: { success: vi.fn() } }))
@@ -13,7 +12,7 @@ const fetchMock = vi.fn()
 vi.stubGlobal('$fetch', fetchMock)
 vi.stubGlobal('useRuntimeConfig', () => ({ public: { apiBase: 'https://rizi-be.onrender.com' } }))
 
-describe('cartStore', () => {
+describe('useCart', () => {
   const mockItem: GoodType<CoffeeDetailType> = {
     id: 1,
     name: 'Coffee',
@@ -31,7 +30,6 @@ describe('cartStore', () => {
   const cartItem = { ...mockItem, count: 1, checked: true }
 
   beforeEach(() => {
-    setActivePinia(createPinia())
     fetchMock.mockReset()
     vi.mocked(message.success).mockClear()
     useCookie<string | null>('auth_token').value = 'customer-token'
@@ -40,10 +38,11 @@ describe('cartStore', () => {
 
   it('fetches the authenticated customer cart', async () => {
     fetchMock.mockResolvedValue({ status: 'success', data: { items: [cartItem] } })
-    const store = useCartStore()
-    await store.fetchCart()
-    expect(store.items).toEqual([cartItem])
-    expect(fetchMock).toHaveBeenCalledWith('https://rizi-be.onrender.com/api/v1/cart', {
+    const cart = useCart()
+    cart.clear()
+    await cart.fetchCart()
+    expect(cart.items.value).toEqual([cartItem])
+    expect(fetchMock).toHaveBeenCalledWith('/api/v1/cart', {
       headers: { Authorization: 'Bearer customer-token' },
     })
   })
@@ -51,12 +50,13 @@ describe('cartStore', () => {
   it('can fetch the cart immediately with a newly issued login token', async () => {
     useCookie<string | null>('auth_token').value = null
     fetchMock.mockResolvedValue({ status: 'success', data: { items: [cartItem] } })
-    const store = useCartStore()
+    const cart = useCart()
+    cart.clear()
 
-    await store.fetchCart('new-login-token')
+    await cart.fetchCart('new-login-token')
 
-    expect(store.items).toEqual([cartItem])
-    expect(fetchMock).toHaveBeenCalledWith('https://rizi-be.onrender.com/api/v1/cart', {
+    expect(cart.items.value).toEqual([cartItem])
+    expect(fetchMock).toHaveBeenCalledWith('/api/v1/cart', {
       headers: { Authorization: 'Bearer new-login-token' },
     })
   })
@@ -65,35 +65,36 @@ describe('cartStore', () => {
     fetchMock
       .mockResolvedValueOnce({ status: 'success' })
       .mockResolvedValueOnce({ status: 'success', data: { items: [{ ...cartItem, count: 2 }] } })
-    const store = useCartStore()
-    await store.add(mockItem)
-    expect(fetchMock).toHaveBeenNthCalledWith(1, 'https://rizi-be.onrender.com/api/v1/cart/items', {
+    const cart = useCart()
+    cart.clear()
+    await cart.add(mockItem)
+    expect(fetchMock).toHaveBeenNthCalledWith(1, '/api/v1/cart/items', {
       method: 'POST',
       headers: { Authorization: 'Bearer customer-token' },
       body: { goodsId: 1 },
     })
-    expect(store.items[0]?.count).toBe(2)
+    expect(cart.items.value[0]?.count).toBe(2)
     expect(message.success).toHaveBeenCalledOnce()
   })
 
   it('updates a product quantity', async () => {
     fetchMock.mockResolvedValue({ status: 'success' })
-    const store = useCartStore()
-    store.items = [cartItem]
-    await store.updateCount(1, 3)
-    expect(store.items[0]?.count).toBe(3)
-    expect(fetchMock).toHaveBeenCalledWith('https://rizi-be.onrender.com/api/v1/cart/items/1', {
+    const cart = useCart()
+    cart.items.value = [cartItem]
+    await cart.updateCount(1, 3)
+    expect(cart.items.value[0]?.count).toBe(3)
+    expect(fetchMock).toHaveBeenCalledWith('/api/v1/cart/items/1', {
       method: 'PATCH', headers: { Authorization: 'Bearer customer-token' }, body: { count: 3 },
     })
   })
 
   it('removes a product', async () => {
     fetchMock.mockResolvedValue({ status: 'success' })
-    const store = useCartStore()
-    store.items = [cartItem]
-    await store.remove(1)
-    expect(store.items).toEqual([])
-    expect(fetchMock).toHaveBeenCalledWith('https://rizi-be.onrender.com/api/v1/cart/items/1', {
+    const cart = useCart()
+    cart.items.value = [cartItem]
+    await cart.remove(1)
+    expect(cart.items.value).toEqual([])
+    expect(fetchMock).toHaveBeenCalledWith('/api/v1/cart/items/1', {
       method: 'DELETE', headers: { Authorization: 'Bearer customer-token' },
     })
   })
@@ -101,17 +102,17 @@ describe('cartStore', () => {
   it('opens login instead of calling the API without a token', async () => {
     useCookie<string | null>('auth_token').value = null
     fetchMock.mockClear()
-    const store = useCartStore()
-    await store.add(mockItem)
+    const cart = useCart()
+    await cart.add(mockItem)
     expect(useAuth().showLoginModal.value).toBe(true)
   })
 
   it('keeps selection state locally', () => {
-    const store = useCartStore()
-    store.items = [cartItem, { ...cartItem, id: 2 }]
-    store.checkAll(false)
-    expect(store.items.every(item => !item.checked)).toBe(true)
-    store.toggleChecked(1)
-    expect(store.items[0]?.checked).toBe(true)
+    const cart = useCart()
+    cart.items.value = [cartItem, { ...cartItem, id: 2 }]
+    cart.checkAll(false)
+    expect(cart.items.value.every(item => !item.checked)).toBe(true)
+    cart.toggleChecked(1)
+    expect(cart.items.value[0]?.checked).toBe(true)
   })
 })

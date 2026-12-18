@@ -29,7 +29,7 @@ const handleOpenModal = (article: NewsType) => {
 <template>
   <section class="w-full aspect-[115/49]">
     <Divider title="最新消息" />
-    {{newsData}}
+    {{ newsData }}
   </section>
   <NewsModal v-model="modalConfig" />
 </template>
