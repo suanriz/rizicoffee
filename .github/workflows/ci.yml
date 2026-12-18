@@ -32,6 +32,8 @@ jobs:
 
       - name: Build project
         run: pnpm generate
+        env:
+          NUXT_PUBLIC_API_BASE: ${{ vars.NUXT_PUBLIC_API_BASE }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4
